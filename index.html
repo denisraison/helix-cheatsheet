@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Helix, by its grammar</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;800&display=swap');
+  :root{
+    --bg:#0e1116; --panel:#161b22; --panel2:#1c232d;
+    --ink:#e8edf2; --dim:#8b97a6; --line:#2a323d;
+    --amber:#ffb454; --green:#7ee787; --cyan:#56d4dd; --pink:#ff7b9c; --violet:#b692ff;
+    --key:#0a0d11;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(900px 500px at 100% -10%, rgba(86,212,221,.07), transparent 60%),
+      radial-gradient(700px 400px at -10% 110%, rgba(182,146,255,.06), transparent 60%),
+      var(--bg);
+    color:var(--ink); font-family:'Sora',sans-serif; padding:28px 22px 40px; line-height:1.45;
+  }
+  .sheet{max-width:1180px;margin:0 auto;}
+  header{border-bottom:2px solid var(--line);padding-bottom:14px;margin-bottom:18px;}
+  h1{font-weight:800;font-size:30px;letter-spacing:-.5px;display:flex;align-items:center;gap:12px;}
+  h1 .blink{color:var(--amber);font-family:'Space Mono',monospace;font-size:26px;animation:blink 1.1s steps(2,start) infinite;}
+  @keyframes blink{to{opacity:0;}}
+  .sub{color:var(--dim);font-size:13px;font-weight:300;margin-top:6px;max-width:760px;}
+  .sub b{color:var(--ink);font-weight:600;}
+
+  /* the rule banner */
+  .rule{
+    background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+    padding:14px 18px;margin-bottom:18px;position:relative;overflow:hidden;
+  }
+  .rule::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--violet),var(--cyan),var(--green),var(--amber));}
+  .rule .big{font-size:15px;font-weight:300;color:var(--ink);}
+  .rule .big b{font-weight:700;}
+  .rule .pre{font-family:'Space Mono',monospace;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--key);border:1px solid var(--line);margin:0 2px;}
+  .g{color:var(--amber);} .n{color:var(--cyan);} .m{color:var(--pink);} .s{color:var(--green);}
+  .rule .last{color:var(--violet);font-weight:600;}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;align-items:start;}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start;margin-top:16px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px 10px;position:relative;overflow:hidden;}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent);}
+  .card h2{font-size:13px;font-weight:700;margin-bottom:3px;display:flex;align-items:baseline;gap:10px;}
+  .card h2 .pfx{font-family:'Space Mono',monospace;font-size:18px;color:var(--accent);}
+  .card h2 .means{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:var(--accent);font-weight:600;}
+  .card .tag{font-size:12px;color:var(--dim);font-weight:300;margin-bottom:11px;}
+  .card .tag b{color:var(--ink);font-weight:600;}
+
+  .row{display:flex;align-items:flex-start;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line);}
+  .row:last-child{border-bottom:none;}
+  .keys{flex:0 0 auto;display:flex;gap:3px;align-items:center;min-width:74px;flex-wrap:wrap;}
+  kbd{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;
+    background:linear-gradient(180deg,#222b36,var(--key));border:1px solid var(--line);border-bottom-width:2px;
+    border-radius:6px;padding:3px 7px;color:var(--ink);white-space:nowrap;}
+  kbd .hl{color:var(--accent);}
+  .plus{color:var(--dim);font-family:'Space Mono',monospace;font-size:11px;}
+  .desc{font-size:13px;color:var(--ink);font-weight:300;}
+  .desc b{font-weight:600;color:var(--accent);}
+
+  .c-g{--accent:var(--amber);}
+  .c-n{--accent:var(--cyan);}
+  .c-m{--accent:var(--pink);}
+  .c-s{--accent:var(--green);}
+  .c-extra{--accent:var(--violet);}
+
+  footer{margin-top:18px;border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--dim);font-weight:300;line-height:1.6;}
+  footer b{color:var(--amber);}
+  footer code{font-family:'Space Mono',monospace;color:var(--green);background:var(--panel);padding:2px 6px;border-radius:5px;border:1px solid var(--line);}
+
+  @media print{
+    body{background:#fff;color:#111;padding:0;}
+    .card,.rule{background:#fff;border-color:#ccc;break-inside:avoid;}
+    .card::before,.rule::before{display:none;}
+    kbd{background:#f0f0f0;color:#111;border-color:#999;}
+    h1 .blink{animation:none;} .sub,.desc,.tag,footer,.rule .big{color:#333;}
+  }
+  @media(max-width:820px){.grid,.grid3{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header>
+    <h1>HELIX, BY ITS GRAMMAR<span class="blink">&#9608;</span></h1>
+    <div class="sub">Not a list to memorise. <b>Four prefixes</b> and a rule. Learn the rule, guess the rest. The last letter is almost always the first letter of the thing you want.</div>
+  </header>
+
+  <div class="rule">
+    <div class="big">
+      <span class="pre g">g</span><span class="g">go to</span> &nbsp;&middot;&nbsp;
+      <span class="pre n">[ ]</span><span class="n">prev / next</span> &nbsp;&middot;&nbsp;
+      <span class="pre m">m</span><span class="m">match a pair</span> &nbsp;&middot;&nbsp;
+      <span class="pre s">Spc</span><span class="s">the menu</span>
+      &nbsp;&nbsp;&rarr;&nbsp;&nbsp; then a letter: <span class="last">f</span>unction, <span class="last">p</span>aragraph, <span class="last">w</span>ord, <span class="last">d</span>efinition&hellip;
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <div class="card c-g">
+      <h2><span class="pfx">g</span><span class="means">go to</span></h2>
+      <div class="tag">a <b>destination</b>. where do you want to land?</div>
+      <div class="row"><div class="keys"><kbd>g<span class="hl">h</span></kbd></div><div class="desc">line start (<b>h</b>ome). <kbd>g<span class="hl">l</span></kbd> = line end.</div></div>
+      <div class="row"><div class="keys"><kbd>g<span class="hl">s</span></kbd></div><div class="desc">first real char (<b>s</b>kip indent). the one you want most.</div></div>
+      <div class="row"><div class="keys"><kbd>g<span class="hl">g</span></kbd></div><div class="desc">top (<b>g</b>round). <kbd>g<span class="hl">e</span></kbd> = <b>e</b>nd of file.</div></div>
+      <div class="row"><div class="keys"><kbd>g<span class="hl">d</span></kbd></div><div class="desc"><b>d</b>efinition. <kbd>g<span class="hl">r</span></kbd> <b>r</b>eferences, <kbd>g<span class="hl">i</span></kbd> impl, <kbd>g<span class="hl">y</span></kbd> type.</div></div>
+      <div class="row"><div class="keys"><kbd>g<span class="hl">a</span></kbd></div><div class="desc">last <b>a</b>ccessed file. ping pong.</div></div>
+    </div>
+
+    <div class="card c-n">
+      <h2><span class="pfx">[ &nbsp;]</span><span class="means">prev / next</span></h2>
+      <div class="tag">bracket = direction, letter = <b>of what</b>.</div>
+      <div class="row"><div class="keys"><kbd>]<span class="hl">f</span></kbd></div><div class="desc">next <b>f</b>unction. <kbd>[<span class="hl">f</span></kbd> = previous.</div></div>
+      <div class="row"><div class="keys"><kbd>]<span class="hl">p</span></kbd></div><div class="desc">next <b>p</b>aragraph (great in markdown).</div></div>
+      <div class="row"><div class="keys"><kbd>]<span class="hl">g</span></kbd></div><div class="desc">next <b>g</b>it change.</div></div>
+      <div class="row"><div class="keys"><kbd>]<span class="hl">d</span></kbd></div><div class="desc">next <b>d</b>iagnostic (error).</div></div>
+      <div class="row"><div class="keys"><kbd>]<span class="hl">T</span></kbd></div><div class="desc">next <b>T</b>est.</div></div>
+    </div>
+
+    <div class="card c-m">
+      <h2><span class="pfx">m</span><span class="means">match a pair</span></h2>
+      <div class="tag"><kbd>mi</kbd> = <b>inside</b>, <kbd>ma</kbd> = <b>around</b>. then the delimiter. <em>this kills your selection pain.</em></div>
+      <div class="row"><div class="keys"><kbd>mi<span class="hl">w</span></kbd></div><div class="desc">inside <b>w</b>ord (wherever cursor sits).</div></div>
+      <div class="row"><div class="keys"><kbd>mi<span class="hl">p</span></kbd></div><div class="desc">inside <b>p</b>aragraph. whole block, one move.</div></div>
+      <div class="row"><div class="keys"><kbd>mi<span class="hl">f</span></kbd></div><div class="desc">inside <b>f</b>unction body. <kbd>ma<span class="hl">f</span></kbd> = whole fn.</div></div>
+      <div class="row"><div class="keys"><kbd>mi<span class="hl">(</span></kbd></div><div class="desc">inside brackets. also <kbd>mi<span class="hl">"</span></kbd> <kbd>mi<span class="hl">{</span></kbd>.</div></div>
+      <div class="row"><div class="keys"><kbd>m<span class="hl">m</span></kbd></div><div class="desc">jump to <b>m</b>atching bracket.</div></div>
+    </div>
+
+    <div class="card c-s">
+      <h2><span class="pfx">Spc</span><span class="means">the menu</span></h2>
+      <div class="tag">the big stuff. <b>press Space and wait</b> &mdash; it shows you the menu. never memorise this branch.</div>
+      <div class="row"><div class="keys"><kbd>Spc <span class="hl">f</span></kbd></div><div class="desc"><b>f</b>ind / open any file (fuzzy).</div></div>
+      <div class="row"><div class="keys"><kbd>Spc <span class="hl">b</span></kbd></div><div class="desc">open <b>b</b>uffers.</div></div>
+      <div class="row"><div class="keys"><kbd>Spc <span class="hl">s</span></kbd></div><div class="desc"><b>s</b>ymbols in this file.</div></div>
+      <div class="row"><div class="keys"><kbd>Spc <span class="hl">/</span></kbd></div><div class="desc">search whole project.</div></div>
+      <div class="row"><div class="keys"><kbd>Spc <span class="hl">g</span></kbd></div><div class="desc"><b>g</b>it changed files. <kbd>Spc <span class="hl">?</span></kbd> = every command.</div></div>
+    </div>
+
+  </div>
+
+  <div class="grid3">
+
+    <div class="card c-extra">
+      <h2><span class="means" style="letter-spacing:2px">no prefix &mdash; everyday</span></h2>
+      <div class="row"><div class="keys"><kbd>w</kbd> <kbd>b</kbd> <kbd>e</kbd></div><div class="desc">word: next, back, end.</div></div>
+      <div class="row"><div class="keys"><kbd>f</kbd><span class="plus">+</span><kbd>x</kbd></div><div class="desc">fly to char x. <kbd>Alt .</kbd> repeats it.</div></div>
+      <div class="row"><div class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>d</kbd></div><div class="desc">half page down (<kbd>u</kbd> up).</div></div>
+      <div class="row"><div class="keys"><kbd>zz</kbd></div><div class="desc">recentre when lost.</div></div>
+    </div>
+
+    <div class="card c-extra">
+      <h2><span class="means" style="letter-spacing:2px">select &mdash; your pain point</span></h2>
+      <div class="row"><div class="keys"><kbd>x</kbd></div><div class="desc">whole line. tap again to extend. <kbd>5x</kbd> = 5 lines.</div></div>
+      <div class="row"><div class="keys"><kbd>mip</kbd></div><div class="desc">whole paragraph (no mouse, no line numbers).</div></div>
+      <div class="row"><div class="keys"><kbd>;</kbd></div><div class="desc"><b>reset</b> a messy selection to one cursor.</div></div>
+      <div class="row"><div class="keys"><kbd>Alt</kbd><span class="plus">+</span><kbd>;</kbd></div><div class="desc">flip which end is active.</div></div>
+    </div>
+
+    <div class="card c-extra">
+      <h2><span class="means" style="letter-spacing:2px">the never-lost loop</span></h2>
+      <div class="row"><div class="keys"><kbd>gd</kbd></div><div class="desc">dive into definition.</div></div>
+      <div class="row"><div class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>o</kbd></div><div class="desc"><b>pop back out.</b> the undo for jumps.</div></div>
+      <div class="row"><div class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>i</kbd></div><div class="desc">forward again.</div></div>
+      <div class="row"><div class="keys"><kbd>gw</kbd></div><div class="desc">labels on every word. type it, teleport.</div></div>
+    </div>
+
+  </div>
+
+  <footer>
+    <b>How to actually learn it:</b> do not study this. Pick <b>two keys a day</b>, sticky-note them, force only those even when slower. Ten keys over a week beats fifty in an afternoon.
+    &nbsp;|&nbsp; <b>Guess, do not look up:</b> want the next test? it is <code>]t</code> &mdash; ] is next, t is test. You will be right most of the time, and that is fluency.
+    &nbsp;|&nbsp; <b>Stuck?</b> press <code>Space</code> and pause, or <code>Space ?</code> for everything.
+  </footer>
+
+</div>
+</body>
+</html>
